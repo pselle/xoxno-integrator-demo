@@ -14,4 +14,20 @@ cargo test
 stellar contract build
 ```
 
-Deployed on testnet as `CBGCZFG35AXMKJ4MNHXHFHOC2NNJL26WFW6QTYDAYDP5FFRW4KB7WV7B`.
+## Upgrades
+
+The contract is upgradable by its admin. It's registered on testnet as
+`unverified/xoxno-health-check` (`CBGLGTWTJHPC6BCXLTWTABOR67MTXHFDZTBOE337Q36QMBQJBBIY7MYI`),
+and the [Upgrade](.github/workflows/upgrade.yml) workflow moves it to a published version
+with [`registry-upgrade`](https://github.com/stellar-registry/actions#registry-upgradeyml).
+Run it by hand from the Actions tab. It runs in the `testnet-upgrade` environment, which holds
+the admin's key as `UPGRADE_SECRET_KEY`.
+
+To ship a new version, bump `version` in `Cargo.toml`, then build and publish it:
+
+```bash
+stellar contract build --meta binver=<version>
+STELLAR_REGISTRY_CONTRACT_ID= stellar registry publish \
+  --wasm target/wasm32v1-none/release/xoxno_health_check.wasm \
+  --wasm-name unverified/xoxno-health-check
+```

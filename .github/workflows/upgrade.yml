@@ -1,0 +1,27 @@
+name: Upgrade
+
+# Upgrades the testnet health check (unverified/xoxno-health-check) to a
+# version already published in the registry. Run by hand from the Actions tab.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published version to upgrade to (empty = latest)"
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  upgrade:
+    uses: stellar-registry/actions/.github/workflows/registry-upgrade.yml@5541b945aa615e386eb13e05c09546e303cdf677 # v2.2.0
+    with:
+      registry: CDBL7MNO7UI5OAAIC67UIWKQ4P3S6RVQSFCQXUHUW6TOFCXSYRPNHY4S # testnet `unverified`
+      contract_name: xoxno-health-check
+      wasm_name: xoxno-health-check
+      version: ${{ inputs.version }}
+      network: testnet
+      environment: testnet-upgrade
+    secrets:
+      signing_key: ${{ secrets.UPGRADE_SECRET_KEY }} # the contract's admin
