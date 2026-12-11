@@ -3,7 +3,8 @@ use soroban_sdk::{Address, testutils::Address as _};
 use stellar_registry::testutils::register_import;
 
 fn client(env: &Env) -> HealthCheckClient<'_> {
-    HealthCheckClient::new(env, &env.register(HealthCheck, ()))
+    let admin = Address::generate(env);
+    HealthCheckClient::new(env, &env.register(HealthCheck, (admin,)))
 }
 
 #[test]
@@ -45,4 +46,12 @@ fn classifies_accounts() {
     assert_eq!(hc.health(&0), Health::NoAccount);
     assert_eq!(hc.health(&1), Health::Healthy(2 * WAD));
     assert_eq!(hc.health(&2), Health::Liquidatable(WAD / 2));
+}
+
+#[test]
+fn only_the_admin_can_upgrade() {
+    let env = Env::default();
+    let hc = client(&env);
+    let hash = BytesN::from_array(&env, &[0; 32]);
+    assert!(hc.try_upgrade(&hash).is_err());
 }
